@@ -9,6 +9,21 @@ Publish it as its own repo; never add it as a scaffold submodule. By default it 
 `$WORKSPACE/vg_care_sso_fe`, where `$WORKSPACE` is the scaffold checkout. The scaffold ignores
 this directory; run Git commands in this repository to track and publish its source.
 
+## Shared PCs: switch user
+
+**Switch user** in the user menu (shown inside a facility) ends the CARE session and sends the browser to
+`/login?vg_sso=start`.
+
+The SSO button ends the provider's session before every SSO sign-in in this browser, so the next person must enter
+their own credentials. It uses RP-initiated logout, with the last sign-in's id_token as `id_token_hint`, stored in
+`localStorage` under `vg_care_sso_id_token`. After a plain **Log out**, the next SSO click does the same.
+
+Without this, the next SSO click signs the previous user back in silently. Keycloak's `prompt=login` doesn't help:
+it re-authenticates the same user.
+
+The previous user's unsaved form drafts survive only until someone else signs in on that PC. Then the host deletes
+them (`clearOtherUsersFillDrafts`).
+
 ## Develop
 
 ```bash

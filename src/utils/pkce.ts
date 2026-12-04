@@ -25,6 +25,14 @@ export interface PendingSignIn {
 
 export const CALLBACK_PATH = "/public/sso/callback";
 export const PENDING_KEY = "vg_care_sso_pending";
+/**
+ * The id_token of the last SSO sign-in in this browser, kept only as the `id_token_hint` that lets
+ * the provider end its own session without a "Do you want to log out?" page. The backend refuses a
+ * replayed id_token, so it can't be traded for CARE tokens again.
+ */
+export const ID_TOKEN_HINT_KEY = "vg_care_sso_id_token";
+/** `/login?vg_sso=start` starts the SSO sign-in as soon as the login page loads. */
+export const START_PARAM = "vg_sso";
 /** A sign-in not finished within this time is discarded. */
 export const PENDING_MAX_AGE_MS = 10 * 60 * 1000;
 
@@ -77,6 +85,26 @@ export async function authorizationUrl(
     nonce: pending.nonce,
     code_challenge: await codeChallenge(pending.verifier),
     code_challenge_method: "S256",
+  }).toString();
+  return url.toString();
+}
+
+/**
+ * RP-initiated logout (OpenID Connect RP-Initiated Logout 1.0). Without it, the provider's own session
+ * survives a CARE log out on a shared PC, and the next "Sign in with SSO" silently signs the previous
+ * user back in; `prompt=login` doesn't help, as Keycloak re-authenticates that same user.
+ */
+export function logoutUrl(
+  config: SsoConfig,
+  idTokenHint: string,
+  postLogoutRedirect: string,
+): string | null {
+  if (!config.end_session_endpoint || !config.client_id) return null;
+  const url = new URL(config.end_session_endpoint);
+  url.search = new URLSearchParams({
+    client_id: config.client_id,
+    id_token_hint: idTokenHint,
+    post_logout_redirect_uri: postLogoutRedirect,
   }).toString();
   return url.toString();
 }

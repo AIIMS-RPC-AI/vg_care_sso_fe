@@ -5,6 +5,7 @@ import { API, exchangeCode } from "@/utils/api";
 import {
   CALLBACK_PATH,
   checkCallback,
+  ID_TOKEN_HINT_KEY,
   PENDING_KEY,
   type PendingSignIn,
 } from "@/utils/pkce";
@@ -49,6 +50,7 @@ export default function SsoCallback() {
           window.location.origin + CALLBACK_PATH,
         );
         const tokens = await API.token({ ...provider, nonce: pending.nonce });
+        localStorage.setItem(ID_TOKEN_HINT_KEY, provider.id_token);
         await auth.signInWithTokens(tokens, pending.redirectTo ?? "/");
       } catch {
         setStatus("failed");

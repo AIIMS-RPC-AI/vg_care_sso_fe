@@ -6,6 +6,7 @@ import {
   base64Url,
   checkCallback,
   codeChallenge,
+  logoutUrl,
   newPendingSignIn,
   PENDING_MAX_AGE_MS,
   safeRedirect,
@@ -73,4 +74,29 @@ test("post-sign-in redirects stay on this origin", () => {
   assert.equal(safeRedirect("http://evil.test/x", "http://care.test"), null);
   assert.equal(safeRedirect("//evil.test/x", "http://care.test"), null);
   assert.equal(safeRedirect(null, "http://care.test"), null);
+});
+
+test("logout URL carries the hint and the return address", () => {
+  const url = new URL(
+    logoutUrl(
+      {
+        enabled: true,
+        client_id: "care",
+        end_session_endpoint: "https://sso.example/logout",
+      },
+      "hint.jwt",
+      "https://care.example/login?vg_sso=start",
+    ) ?? "",
+  );
+  assert.equal(url.origin + url.pathname, "https://sso.example/logout");
+  assert.equal(url.searchParams.get("client_id"), "care");
+  assert.equal(url.searchParams.get("id_token_hint"), "hint.jwt");
+  assert.equal(
+    url.searchParams.get("post_logout_redirect_uri"),
+    "https://care.example/login?vg_sso=start",
+  );
+});
+
+test("no logout URL when the provider has no end-session endpoint", () => {
+  assert.equal(logoutUrl({ enabled: true, client_id: "care" }, "h", "x"), null);
 });

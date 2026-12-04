@@ -3,5 +3,7 @@
   "sso__start_failed": "Couldn't start SSO sign-in. Try again.",
   "sso__signing_in": "Signing you in…",
   "sso__sign_in_failed": "SSO sign-in didn't complete. Start again from the sign-in page.",
-  "sso__back_to_login": "Back to sign-in"
+  "sso__back_to_login": "Back to sign-in",
+  "sso__switch_user": "Switch user",
+  "sso__switching_user": "Signing you out so the next person can sign in…"
 }
